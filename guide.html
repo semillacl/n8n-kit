@@ -16,7 +16,7 @@
 <main>
   <h1>How to back up self-hosted n8n correctly</h1>
   <p class="lead">This is for n8n Community Edition on Docker. You don't need any tool beyond Docker.</p>
-  <p class="small"><em>What was tested:</em> in CI (GitHub Actions; n8n <strong>1.123.22</strong> and <strong>2.49.8</strong>, each with <strong>SQLite</strong> and with <strong>Postgres 16</strong>; one test workflow and one test credential), the commands in sections 2, 3 and 4 were run as written, with these differences: the container and volume names from the test setup; <code>-T</code> added to the two optional <code>docker compose exec</code> exports (CI has no terminal); and the restored copy started with <code>-d</code> instead of <code>--rm -it</code>. Not run in CI: setting the key through <code>N8N_ENCRYPTION_KEY</code> / <code>--env-file</code> (the test used the key in the <code>config</code> file), copying the backup off the server, encrypting it, section 5, and logging in through the web UI. Instead of the UI, the test used the n8n CLI to check that the restored copy has the workflow, that it's unpublished and that the credential decrypts, and that the same backup <em>without</em> the <code>config</code> key file can't decrypt it. Tested on 27 Nov 2026.</p>
+  <p class="small"><em>What was tested:</em> in CI (GitHub Actions; one test workflow and one test credential; Postgres 16), the commands in sections 2, 3 and 4 were run as written on n8n <strong>1.123.22</strong> and <strong>2.49.8</strong>, each with <strong>SQLite</strong> and with <strong>Postgres</strong>. On 2.49.8 only, the test also covered: the key set through <code>N8N_ENCRYPTION_KEY</code> and restored with <code>--env-file restore-key.env</code> (with and without the <code>config</code> file in the restored volume); encrypting the archive with <code>gpg</code> and decrypting it again (byte-identical result); and, in a headless browser, creating the owner account, logging in to the restored copy, finding the workflow in the list and opening the credential without a decryption error. Differences from the guide: the container and volume names from the test setup; <code>-T</code> added to the two optional <code>docker compose exec</code> exports and <code>--batch --pinentry-mode loopback --passphrase-file</code> added to <code>gpg</code> (CI has no terminal); and the restored copy started with <code>-d</code> instead of <code>--rm -it</code>. Not run in CI: copying the backup off the server, and section 5. The test also checked that the same backup without the key (no <code>config</code> file and no <code>N8N_ENCRYPTION_KEY</code>) can't decrypt the credential. Tested on 27 Nov 2026.</p>
   <p class="small">Based on the <a href="https://docs.n8n.io/deploy/host-n8n/keep-n8n-running/backup-and-restore">official backup and restore docs</a>, checked 27 Nov 2026. Read every command before running it, and adapt the container and volume names to your setup.</p>
 
   <h2>1. What a complete backup contains</h2>
@@ -70,7 +70,8 @@ docker compose exec -u node n8n n8n export:credentials --backup --output=/home/n
   <h3>Then</h3>
   <ul>
     <li>Copy the backup off the server. A backup on the same disk dies with the disk.</li>
-    <li>The archive contains your key, so encrypt it before it leaves the server. One way is <code>gpg -c --cipher-algo AES256 file.tar.gz</code>.</li>
+    <li>The archive contains your key, so encrypt it before it leaves the server, and decrypt it before you restore:<pre><code>gpg -c --cipher-algo AES256 backups/n8n_data-YYYY-MM-DD.tar.gz
+gpg -o backups/n8n_data-YYYY-MM-DD.tar.gz -d backups/n8n_data-YYYY-MM-DD.tar.gz.gpg</code></pre></li>
     <li>Also keep the encryption key itself in your password manager.</li>
     <li>Write down the n8n version next to each backup.</li>
   </ul>
@@ -89,7 +90,8 @@ docker run --rm -v n8n_restore_test:/home/node/.n8n docker.n8n.io/n8nio/n8n:YOUR
 docker run --rm -v n8n_restore_test:/home/node/.n8n docker.n8n.io/n8nio/n8n:YOUR_VERSION \
   update:workflow --all --active=false</code></pre>
   <p class="small">See the <a href="https://docs.n8n.io/hosting/cli-commands/">CLI commands docs</a>: <code>update:workflow</code> is deprecated from 2.0. With <code>docker run</code>, don't type <code>n8n</code> after the image name: the official image adds it for you.</p>
-  <p>Then start it with the <strong>same version</strong> you backed up. If you set <code>N8N_ENCRYPTION_KEY</code> in production, pass the same value with <code>--env-file</code>.</p>
+  <p>Then start it with the <strong>same version</strong> you backed up. If you set <code>N8N_ENCRYPTION_KEY</code> in production, put only that line in its own file and add <code>--env-file restore-key.env</code> to the unpublish command above and to this one. Don't pass your whole <code>.env</code>: it can hold production settings, such as database connection details.</p>
+<pre><code>grep '^N8N_ENCRYPTION_KEY=' .env &gt; restore-key.env</code></pre>
 <pre><code>docker run --rm -it -p 127.0.0.1:5679:5678 -v n8n_restore_test:/home/node/.n8n docker.n8n.io/n8nio/n8n:YOUR_VERSION</code></pre>
   <p>Open <code>http://localhost:5679</code> and check three things:</p>
   <ol>
