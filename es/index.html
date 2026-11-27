@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Backup, restauración e historial en Git para n8n Community Edition autoalojado</title>
-<meta name="description" content="Un kit en desarrollo para n8n Community Edition autoalojado: copias completas con base de datos y clave de cifrado, workflows en Git y un simulacro de restauración que demuestra que la copia funciona.">
+<meta name="description" content="Un kit previsto para n8n Community Edition autoalojado: copias completas con base de datos y clave de cifrado, workflows en Git y un simulacro de restauración que demuestra que la copia funciona.">
 <link rel="stylesheet" href="../style.css">
 <link rel="alternate" hreflang="en" href="../">
 </head>
@@ -14,7 +14,7 @@
   <nav><a href="guia.html">Guía gratis</a> · <a href="../">English</a></nav>
 </header>
 <main>
-  <p><span class="status">En desarrollo · todavía no está a la venta</span></p>
+  <p><span class="status">Previsto · todavía no existe</span></p>
   <h1>Tu copia de n8n solo es real cuando la has restaurado.</h1>
   <p class="lead">Un kit pequeño para n8n Community Edition autoalojado: un comando para una copia completa, tus workflows en Git y un simulacro de restauración que demuestra que la copia funciona, sobre la instalación que ya tienes.</p>
 
@@ -26,28 +26,31 @@
   </ul>
   <p class="small">Fuentes: <a href="https://docs.n8n.io/deploy/host-n8n/keep-n8n-running/backup-and-restore">documentación de n8n sobre backup</a>, <a href="https://docs.n8n.io/hosting/community-edition-features/">funciones de Community Edition</a>, <a href="https://docs.n8n.io/workflows/history/">historial de workflows</a>, <a href="https://n8n.io/pricing/">precios de n8n</a>, hilos del foro <a href="https://community.n8n.io/t/i-lost-all-my-workflows-while-updating-n8n-to-latest-version-help/247923">1</a>, <a href="https://community.n8n.io/t/unable-to-import-version-1-x-data-via-entities-after-upgrading-n8n-to-2-x/257358">2</a>, <a href="https://community.n8n.io/t/workflows-creds-and-executions-disappeared/240275">3</a>. Consultado el 27 nov 2026.</p>
 
-  <h2>Qué estoy construyendo</h2>
+  <h2>Qué haría el kit</h2>
   <ol>
-    <li><strong>Copia completa sobre tu instalación Docker actual.</strong> SQLite o Postgres, sin cambiar de stack. Guarda la base de datos (una copia consistente, no del archivo en caliente), la clave de cifrado, el volumen <code>.n8n</code>, los nodos personalizados y tus archivos compose/env, en un archivo que se puede cifrar.</li>
+    <li><strong>Copia completa sobre tu instalación Docker actual.</strong> SQLite o Postgres, sin cambiar de stack. Guardaría la base de datos (una copia consistente, no del archivo en caliente), la clave de cifrado, el volumen <code>.n8n</code>, los nodos personalizados y tus archivos compose/env, en un archivo que se puede cifrar.</li>
     <li><strong>Workflows en Git.</strong> Un archivo legible por workflow, con commits programados, para tener historial y diferencias sin el plan Business.</li>
-    <li><strong>Simulacro de restauración.</strong> Restaura la copia en un contenedor desechable en otro puerto y comprueba que n8n arranca, que los workflows cargan y que las credenciales se descifran. El resultado es un sí o un no claro.</li>
-    <li><strong>Guía para cambiar de servidor y pasar de 1.x a 2.x.</strong> Copia, restauración en la misma versión, actualización y verificación. Paso a paso y probada.</li>
+    <li><strong>Simulacro de restauración.</strong> Restauraría la copia en un contenedor desechable en otro puerto y comprobaría que n8n arranca, que los workflows cargan y que las credenciales se descifran. El resultado sería un sí o un no claro.</li>
+    <li><strong>Guía para cambiar de servidor y pasar de 1.x a 2.x.</strong> Copia, restauración en la misma versión, actualización y verificación, paso a paso y probada antes de publicarla.</li>
   </ol>
-  <p>Scripts de shell y Docker. Funciona en tu servidor, sin cuentas ni SaaS, y no envía nada a ninguna parte.</p>
+  <p>Previsto como scripts de shell y Docker: funcionaría en tu servidor, sin cuentas ni SaaS, y no enviaría nada a ninguna parte. Que se construya depende de la lista de espera.</p>
 
-  <h2>Lo que ya hacen las herramientas gratuitas (con honestidad)</h2>
-  <p>Hay buenas herramientas gratuitas y puede que alguna te baste. Así se comparan, según el README de cada proyecto a 27 nov 2026. Se aceptan correcciones.</p>
+  <h2>Alternativas gratuitas y lo que hace bien cada una</h2>
+  <p>Ya existen buenas herramientas gratuitas y puede que alguna sea todo lo que necesitas. Esta tabla solo recoge lo que dice o no menciona la documentación de cada proyecto. Comprobado el 27 nov 2026 (versiones y fechas de GitHub). Si algo está mal o desactualizado, dímelo y lo corrijo.</p>
+  <div style="overflow-x:auto">
   <table>
-    <thead><tr><th></th><th>Sobre tu instalación actual</th><th>Base de datos + clave</th><th>Workflows en Git</th><th>Simulacro de restauración</th><th>Guía 1.x → 2.x</th></tr></thead>
+    <thead><tr><th>Proyecto</th><th>Qué hace bien</th><th>Pensado para</th><th>Qué no cubre o no menciona su documentación</th><th>Licencia</th><th>Comprobado</th></tr></thead>
     <tbody>
-      <tr><td>Exportación oficial por CLI</td><td class="y">sí</td><td class="n">no</td><td class="n">no</td><td class="n">no</td><td class="n">no</td></tr>
-      <tr><td><a href="https://github.com/Automations-Project/n8n-data-manager">n8n-data-manager</a></td><td class="y">sí</td><td class="n">sin volcado de BD</td><td class="y">sí</td><td class="n">no</td><td class="n">no</td></tr>
-      <tr><td><a href="https://github.com/thenguyenvn90/n8n-toolkit">n8n-toolkit</a></td><td class="n">instala su propio stack</td><td class="y">sí</td><td class="n">no</td><td class="n">solo checksum</td><td class="n">solo notas</td></tr>
-      <tr><td><a href="https://github.com/Hatemshalaby15071979/n8n-production-starter">n8n-production-starter</a></td><td class="n">stack propio, solo Postgres</td><td class="y">sí (clave opcional)</td><td class="n">no</td><td class="y">sí, en CI</td><td class="n">no</td></tr>
-      <tr><td><a href="https://github.com/achahid19/flowsave">flowsave</a></td><td class="y">sí</td><td class="n">sin volcado de BD</td><td class="y">sí</td><td class="n">no</td><td class="n">solo cambio de servidor</td></tr>
-      <tr><td><strong>Este kit (previsto)</strong></td><td class="y">sí</td><td class="y">sí</td><td class="y">sí</td><td class="y">sí, en tu servidor</td><td class="y">sí</td></tr>
+      <tr><td><a href="https://docs.n8n.io/deploy/host-n8n/keep-n8n-running/backup-and-restore">Exportación oficial por CLI</a></td><td>Exporta workflows y credenciales (cifradas) con un comando, sin instalar nada; importa con <code>import:*</code></td><td>Cualquier instalación</td><td>Según la documentación, no incluye usuarios y sus roles, historial de ejecuciones y logs, variables ni "instance settings, including the encryption key" (ajustes de la instancia, incluida la clave de cifrado)</td><td>Parte de n8n</td><td>Documentación leída el 27 nov 2026</td></tr>
+      <tr><td><a href="https://github.com/Automations-Project/n8n-data-manager">n8n-data-manager</a></td><td>Copia workflows, credenciales y variables <code>N8N_</code> en un repo de GitHub; restauración completa o selectiva, copia previa, rollback automático y modo de prueba</td><td>Contenedores con la imagen oficial en un host Linux</td><td>No menciona volcado de la base de datos ni el archivo <code>config</code> de la clave; valida los archivos antes de importar, pero no describe una prueba de restauración aparte</td><td>MIT según el README (no hay archivo LICENSE en el repo)</td><td>v3.0.17 (19 jun 2025); último commit 2 may 2026</td></tr>
+      <tr><td><a href="https://github.com/thenguyenvn90/n8n-toolkit">n8n-toolkit</a></td><td>Instala y opera un stack completo (Traefik, Postgres, Redis opcional, monitorización); copia volúmenes, Postgres, <code>.env</code> y compose; cifrado gpg, subida con rclone, SHA-256, restauración con un comando y comprobación de salud; comando de actualización y notas de 1.x a 2.x</td><td>Instalaciones creadas con el propio toolkit (n8n 2.x, Compose)</td><td>Sin historial en Git; no menciona adoptar una instalación existente ni una prueba de descifrado de credenciales</td><td>MIT</td><td>v3.4.0 (26 ago 2026)</td></tr>
+      <tr><td><a href="https://github.com/Hatemshalaby15071979/n8n-production-starter">n8n-production-starter</a></td><td>Stack endurecido de n8n con Postgres; copia con manifiesto y SHA-256, <code>verify-backup</code>, <code>restore</code>; en CI vuelca, destruye, restaura y compara en cada push; documenta con honestidad lo que aún no está listo</td><td>Instalaciones nuevas con su stack; solo Postgres (deja fuera SQLite a propósito)</td><td>Sin Git; la clave solo entra en el archivo con <code>BACKUP_INCLUDE_ENV=1</code>; versión preliminar</td><td>MIT</td><td>Pre-release v0.1.0; último commit 27 nov 2026</td></tr>
+      <tr><td><a href="https://github.com/achahid19/flowsave">flowsave</a></td><td>CLI con copias puntuales, comparación de cambios, restauración, migración entre instancias, push a Git y credenciales cifradas con contraseña; agente y panel SaaS de pago</td><td>Instancias existentes vía API (Docker solo para las credenciales)</td><td>No menciona volcado de la base de datos; restaurar o migrar a otra instancia crea workflows nuevos, y repetirlo los duplica</td><td>Elastic License 2.0 (no es una licencia OSI)</td><td>v0.1.3 (22 jun 2026); último commit 23 jun 2026</td></tr>
+      <tr><td><a href="https://github.com/badwalx/n8n-sync">n8n-sync</a></td><td>Workflows como archivos legibles en Git, con diferencias estables; push a otra instancia con mapeo de credenciales, modo de prueba y detección de cambios en CI</td><td>Pasar workflows de staging a producción en Community Edition</td><td>Solo workflows: no copia credenciales, base de datos ni clave</td><td>MIT</td><td>v0.2.0 (19 oct 2026)</td></tr>
     </tbody>
   </table>
+  </div>
+  <p>Si alguno de estos te funciona, quédate con él. El kit intentaría cubrir un caso concreto: una copia completa sobre la instalación que ya tienes (SQLite o Postgres), workflows en Git y un simulacro de restauración en tu propio servidor que comprueba que las credenciales se descifran.</p>
 
   <div class="box" id="lista">
     <h2 style="margin-top:0">Apúntate a la lista de espera</h2>

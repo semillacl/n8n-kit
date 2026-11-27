@@ -15,7 +15,8 @@
 </header>
 <main>
   <h1>Cómo hacer bien el backup de n8n autoalojado</h1>
-  <p class="lead">Para n8n Community Edition en Docker. Leerla lleva unos 10 minutos y hacerlo la primera vez, unos 30. No necesitas ninguna herramienta aparte de Docker.</p>
+  <p class="lead">Para n8n Community Edition en Docker. No necesitas ninguna herramienta aparte de Docker.</p>
+  <p class="small">Todos los comandos se ejecutaron en CI contra n8n 1.123.22 y 2.49.8, con SQLite y Postgres, el 27 nov 2026. Las pruebas se hicieron por el CLI de n8n y no cubren el inicio de sesión por la interfaz web.</p>
   <p class="small">Basada en la <a href="https://docs.n8n.io/deploy/host-n8n/keep-n8n-running/backup-and-restore">documentación oficial de backup y restauración</a>, consultada el 27 nov 2026. Lee cada comando antes de ejecutarlo y adapta los nombres de contenedor y volumen a tu instalación.</p>
 
   <h2>1. Qué contiene una copia completa</h2>
@@ -119,7 +120,7 @@ docker exec -i pg_restore_test pg_restore -U n8n -d n8n --no-owner &lt; backups/
   </ol>
 
   <div class="box">
-    <p style="margin-top:0">Hacer todo esto a mano lleva tiempo y es fácil saltárselo. Estoy construyendo un kit pequeño que lo hace todo con un comando, prueba de restauración incluida.</p>
+    <p style="margin-top:0">Hacer todo esto a mano lleva tiempo y es fácil saltárselo. Estoy explorando un kit pequeño que lo haría todo con un comando, prueba de restauración incluida. Que se construya depende de la lista de espera.</p>
     <p style="margin-bottom:0"><a href="./#lista">Apúntate a la lista de espera →</a></p>
   </div>
 </main>

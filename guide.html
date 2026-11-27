@@ -15,7 +15,8 @@
 </header>
 <main>
   <h1>How to back up self-hosted n8n correctly</h1>
-  <p class="lead">This is for n8n Community Edition on Docker. Reading takes about 10 minutes, and you'll need about 30 to do it the first time. You don't need any tool beyond Docker.</p>
+  <p class="lead">This is for n8n Community Edition on Docker. You don't need any tool beyond Docker.</p>
+  <p class="small">Every command here was run in CI against n8n 1.123.22 and 2.49.8, with SQLite and Postgres, on 27 Nov 2026. The tests ran through the n8n CLI and don't cover logging in through the web UI.</p>
   <p class="small">Based on the <a href="https://docs.n8n.io/deploy/host-n8n/keep-n8n-running/backup-and-restore">official backup and restore docs</a>, checked 27 Nov 2026. Read every command before running it, and adapt the container and volume names to your setup.</p>
 
   <h2>1. What a complete backup contains</h2>
@@ -119,7 +120,7 @@ docker exec -i pg_restore_test pg_restore -U n8n -d n8n --no-owner &lt; backups/
   </ol>
 
   <div class="box">
-    <p style="margin-top:0">This takes a while by hand and is easy to skip. I'm building a small kit that does all of it, restore test included, with one command.</p>
+    <p style="margin-top:0">This takes a while by hand and is easy to skip. I'm exploring a small kit that would do all of it, restore test included, with one command. Whether it gets built depends on the waitlist.</p>
     <p style="margin-bottom:0"><a href="./#waitlist">Join the waitlist →</a></p>
   </div>
 </main>
