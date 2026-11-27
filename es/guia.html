@@ -82,12 +82,12 @@ docker run --rm -v n8n_restore_test:/data -v "$PWD/backups":/backup alpine \
   <p><strong>Antes de arrancar la copia, despublica sus workflows.</strong> Si no, sus programaciones y triggers se ejecutarán dos veces: una en producción y otra en la prueba.</p>
 <pre><code># n8n 2.x
 docker run --rm -v n8n_restore_test:/home/node/.n8n docker.n8n.io/n8nio/n8n:TU_VERSION \
-  n8n unpublish:workflow --all
+  unpublish:workflow --all
 
 # n8n 1.x
 docker run --rm -v n8n_restore_test:/home/node/.n8n docker.n8n.io/n8nio/n8n:TU_VERSION \
-  n8n update:workflow --all --active=false</code></pre>
-  <p class="small">Consulta la <a href="https://docs.n8n.io/hosting/cli-commands/">documentación de comandos CLI</a>: <code>update:workflow</code> está obsoleto desde la 2.0.</p>
+  update:workflow --all --active=false</code></pre>
+  <p class="small">Consulta la <a href="https://docs.n8n.io/hosting/cli-commands/">documentación de comandos CLI</a>: <code>update:workflow</code> está obsoleto desde la 2.0. Con <code>docker run</code> no escribas <code>n8n</code> después del nombre de la imagen: la imagen oficial ya lo añade.</p>
   <p>Arráncala con la <strong>misma versión</strong> de la que hiciste la copia. Si en producción definiste <code>N8N_ENCRYPTION_KEY</code>, pásale el mismo valor con <code>--env-file</code>.</p>
 <pre><code>docker run --rm -it -p 5679:5678 -v n8n_restore_test:/home/node/.n8n docker.n8n.io/n8nio/n8n:TU_VERSION</code></pre>
   <p>Abre <code>http://localhost:5679</code> y comprueba tres cosas:</p>
@@ -98,7 +98,17 @@ docker run --rm -v n8n_restore_test:/home/node/.n8n docker.n8n.io/n8nio/n8n:TU_V
   </ol>
   <p>Si falla la tercera, a tu copia le falta la clave correcta. Mejor descubrirlo ahora que durante una caída.</p>
 <pre><code>docker volume rm n8n_restore_test   # limpieza al terminar</code></pre>
-  <p class="small">Con Postgres la idea es la misma: restaura el volcado en un contenedor Postgres desechable con <code>pg_restore</code> y conecta a él un n8n de prueba con el volumen restaurado.</p>
+  <h3>Si usas Postgres</h3>
+  <p>Restaura el volumen como arriba y después restaura el volcado en un contenedor Postgres desechable, en una red privada. Usa la misma versión mayor de Postgres que en producción.</p>
+<pre><code>docker network create n8n_restore_net
+docker run -d --name pg_restore_test --network n8n_restore_net \
+  -e POSTGRES_USER=n8n -e POSTGRES_PASSWORD=restoretest -e POSTGRES_DB=n8n postgres:16
+until docker exec pg_restore_test pg_isready -U n8n -d n8n; do sleep 1; done
+docker exec -i pg_restore_test pg_restore -U n8n -d n8n --no-owner &lt; backups/n8n-AAAA-MM-DD.dump</code></pre>
+  <p>Después usa los mismos comandos de despublicar y arrancar de arriba, añadiendo estas opciones a cada <code>docker run</code>:</p>
+<pre><code>--network n8n_restore_net -e DB_TYPE=postgresdb -e DB_POSTGRESDB_HOST=pg_restore_test \
+-e DB_POSTGRESDB_USER=n8n -e DB_POSTGRESDB_PASSWORD=restoretest -e DB_POSTGRESDB_DATABASE=n8n</code></pre>
+<pre><code>docker rm -f pg_restore_test &amp;&amp; docker network rm n8n_restore_net   # limpieza al terminar</code></pre>
 
   <h2>5. Antes de cualquier actualización, sobre todo de 1.x a 2.x</h2>
   <ol>

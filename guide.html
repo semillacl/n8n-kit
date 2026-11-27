@@ -82,12 +82,12 @@ docker run --rm -v n8n_restore_test:/data -v "$PWD/backups":/backup alpine \
   <p><strong>Before starting the copy, unpublish its workflows.</strong> Otherwise its schedules and triggers will run twice: once in production and once in the test.</p>
 <pre><code># n8n 2.x
 docker run --rm -v n8n_restore_test:/home/node/.n8n docker.n8n.io/n8nio/n8n:YOUR_VERSION \
-  n8n unpublish:workflow --all
+  unpublish:workflow --all
 
 # n8n 1.x
 docker run --rm -v n8n_restore_test:/home/node/.n8n docker.n8n.io/n8nio/n8n:YOUR_VERSION \
-  n8n update:workflow --all --active=false</code></pre>
-  <p class="small">See the <a href="https://docs.n8n.io/hosting/cli-commands/">CLI commands docs</a>: <code>update:workflow</code> is deprecated from 2.0.</p>
+  update:workflow --all --active=false</code></pre>
+  <p class="small">See the <a href="https://docs.n8n.io/hosting/cli-commands/">CLI commands docs</a>: <code>update:workflow</code> is deprecated from 2.0. With <code>docker run</code>, don't type <code>n8n</code> after the image name: the official image adds it for you.</p>
   <p>Then start it with the <strong>same version</strong> you backed up. If you set <code>N8N_ENCRYPTION_KEY</code> in production, pass the same value with <code>--env-file</code>.</p>
 <pre><code>docker run --rm -it -p 5679:5678 -v n8n_restore_test:/home/node/.n8n docker.n8n.io/n8nio/n8n:YOUR_VERSION</code></pre>
   <p>Open <code>http://localhost:5679</code> and check three things:</p>
@@ -98,7 +98,17 @@ docker run --rm -v n8n_restore_test:/home/node/.n8n docker.n8n.io/n8nio/n8n:YOUR
   </ol>
   <p>If the third check fails, your backup is missing the right key. Better to find out now than during an outage.</p>
 <pre><code>docker volume rm n8n_restore_test   # clean up afterwards</code></pre>
-  <p class="small">For Postgres the idea is the same: restore the dump into a throwaway Postgres container with <code>pg_restore</code>, and point a test n8n at it with the restored volume.</p>
+  <h3>If you use Postgres</h3>
+  <p>Restore the volume as above, then restore the dump into a throwaway Postgres container on a private network. Use the same Postgres major version as production.</p>
+<pre><code>docker network create n8n_restore_net
+docker run -d --name pg_restore_test --network n8n_restore_net \
+  -e POSTGRES_USER=n8n -e POSTGRES_PASSWORD=restoretest -e POSTGRES_DB=n8n postgres:16
+until docker exec pg_restore_test pg_isready -U n8n -d n8n; do sleep 1; done
+docker exec -i pg_restore_test pg_restore -U n8n -d n8n --no-owner &lt; backups/n8n-YYYY-MM-DD.dump</code></pre>
+  <p>Then use the same unpublish and start commands as above, adding these options to each <code>docker run</code>:</p>
+<pre><code>--network n8n_restore_net -e DB_TYPE=postgresdb -e DB_POSTGRESDB_HOST=pg_restore_test \
+-e DB_POSTGRESDB_USER=n8n -e DB_POSTGRESDB_PASSWORD=restoretest -e DB_POSTGRESDB_DATABASE=n8n</code></pre>
+<pre><code>docker rm -f pg_restore_test &amp;&amp; docker network rm n8n_restore_net   # clean up afterwards</code></pre>
 
   <h2>5. Before any upgrade, especially 1.x → 2.x</h2>
   <ol>
