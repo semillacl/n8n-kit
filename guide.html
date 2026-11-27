@@ -25,7 +25,7 @@
     <tbody>
       <tr><td>Encryption key</td><td>Without it, your saved credentials can't be decrypted, even with a perfect database backup.</td><td>The <code>N8N_ENCRYPTION_KEY</code> env var if you set one. Otherwise n8n generates it on first start and stores it in the <code>config</code> file inside <code>.n8n</code>.</td></tr>
       <tr><td>Database</td><td>Holds workflows, credentials (encrypted), users, settings and execution data.</td><td>SQLite: <code>database.sqlite</code> inside <code>.n8n</code>. Postgres: your Postgres server.</td></tr>
-      <tr><td><code>.n8n</code> folder</td><td>Key, settings, and binary data if you use filesystem mode.</td><td>In Docker, usually a volume mounted at <code>/home/node/.n8n</code>.</td></tr>
+      <tr><td><code>.n8n</code> folder</td><td>The key file (<code>config</code>), the SQLite database if you use SQLite, and binary data if you use filesystem mode.</td><td>In Docker, usually a volume mounted at <code>/home/node/.n8n</code>.</td></tr>
       <tr><td>Custom nodes</td><td>Workflows that use them break without them.</td><td><code>~/.n8n/nodes</code> for <a href="https://docs.n8n.io/integrations/community-nodes/installation/manual-install/">manual installs</a>, or the <code>N8N_CUSTOM_EXTENSIONS</code> directories.</td></tr>
       <tr><td>Deployment config</td><td>Image version, env vars, volumes.</td><td>Your <code>docker-compose.yml</code> and <code>.env</code>.</td></tr>
     </tbody>
