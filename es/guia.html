@@ -16,7 +16,7 @@
 <main>
   <h1>Cómo hacer bien el backup de n8n autoalojado</h1>
   <p class="lead">Para n8n Community Edition en Docker. No necesitas ninguna herramienta aparte de Docker.</p>
-  <p class="small"><em>Qué se probó:</em> en CI (GitHub Actions; n8n <strong>1.123.22</strong> y <strong>2.49.8</strong>, cada una con <strong>SQLite</strong> y con <strong>Postgres 16</strong>; un workflow y una credencial de prueba) se ejecutaron tal cual los comandos de las secciones 2, 3 y 4, con estas diferencias: nuestros propios nombres de contenedor y volumen; <code>-T</code> añadido a las dos exportaciones opcionales con <code>docker compose exec</code> (en CI no hay terminal); y la copia restaurada se arrancó con <code>-d</code> en vez de <code>--rm -it</code>. No se ejecutó en CI: definir la clave con <code>N8N_ENCRYPTION_KEY</code> / <code>--env-file</code> (el test usó la clave del archivo <code>config</code>), sacar la copia del servidor, cifrarla, la sección 5 ni el inicio de sesión por la interfaz web. En lugar de la interfaz, el test comprobó con el CLI de n8n que la copia restaurada tiene el workflow, que está despublicado y que la credencial se descifra, y que la misma copia <em>sin</em> el archivo <code>config</code> de la clave no puede descifrarla. Probado el 27 nov 2026.</p>
+  <p class="small"><em>Qué se probó:</em> en CI (GitHub Actions; n8n <strong>1.123.22</strong> y <strong>2.49.8</strong>, cada una con <strong>SQLite</strong> y con <strong>Postgres 16</strong>; un workflow y una credencial de prueba) se ejecutaron tal cual los comandos de las secciones 2, 3 y 4, con estas diferencias: los nombres de contenedor y volumen de la prueba; <code>-T</code> añadido a las dos exportaciones opcionales con <code>docker compose exec</code> (en CI no hay terminal); y la copia restaurada se arrancó con <code>-d</code> en vez de <code>--rm -it</code>. No se ejecutó en CI: definir la clave con <code>N8N_ENCRYPTION_KEY</code> / <code>--env-file</code> (el test usó la clave del archivo <code>config</code>), sacar la copia del servidor, cifrarla, la sección 5 ni el inicio de sesión por la interfaz web. En lugar de la interfaz, el test comprobó con el CLI de n8n que la copia restaurada tiene el workflow, que está despublicado y que la credencial se descifra, y que la misma copia <em>sin</em> el archivo <code>config</code> de la clave no puede descifrarla. Probado el 27 nov 2026.</p>
   <p class="small">Basada en la <a href="https://docs.n8n.io/deploy/host-n8n/keep-n8n-running/backup-and-restore">documentación oficial de backup y restauración</a>, consultada el 27 nov 2026. Lee cada comando antes de ejecutarlo y adapta los nombres de contenedor y volumen a tu instalación.</p>
 
   <h2>1. Qué contiene una copia completa</h2>
@@ -45,7 +45,7 @@ docker exec n8n n8n --version</code></pre>
 
   <h2>3. Haz la copia</h2>
   <h3>Si usas SQLite</h3>
-  <p>Para n8n antes de copiar. Copiar un archivo SQLite en uso puede dejarte una copia corrupta.</p>
+  <p>Detén n8n antes de copiar. Copiar un archivo SQLite en uso puede dejarte una copia corrupta.</p>
 <pre><code>mkdir -p backups
 docker compose stop n8n
 docker run --rm -v n8n_data:/data -v "$PWD/backups":/backup alpine \
@@ -90,7 +90,7 @@ docker run --rm -v n8n_restore_test:/home/node/.n8n docker.n8n.io/n8nio/n8n:TU_V
   update:workflow --all --active=false</code></pre>
   <p class="small">Consulta la <a href="https://docs.n8n.io/hosting/cli-commands/">documentación de comandos CLI</a>: <code>update:workflow</code> está obsoleto desde la 2.0. Con <code>docker run</code> no escribas <code>n8n</code> después del nombre de la imagen: la imagen oficial ya lo añade.</p>
   <p>Arráncala con la <strong>misma versión</strong> de la que hiciste la copia. Si en producción definiste <code>N8N_ENCRYPTION_KEY</code>, pásale el mismo valor con <code>--env-file</code>.</p>
-<pre><code>docker run --rm -it -p 5679:5678 -v n8n_restore_test:/home/node/.n8n docker.n8n.io/n8nio/n8n:TU_VERSION</code></pre>
+<pre><code>docker run --rm -it -p 127.0.0.1:5679:5678 -v n8n_restore_test:/home/node/.n8n docker.n8n.io/n8nio/n8n:TU_VERSION</code></pre>
   <p>Abre <code>http://localhost:5679</code> y comprueba tres cosas:</p>
   <ol>
     <li>Puedes iniciar sesión.</li>
