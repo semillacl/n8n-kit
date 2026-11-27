@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to back up self-hosted n8n correctly (and prove it works)</title>
+<meta name="description" content="A short, practical guide to a complete n8n backup: database, encryption key, volume, and a restore test, for Docker installs of n8n Community Edition.">
+<link rel="stylesheet" href="style.css">
+<link rel="alternate" hreflang="es" href="es/guia.html">
+</head>
+<body>
+<header>
+  <a class="brand" href="./">semilla</a>
+  <nav><a href="./">The kit</a> · <a href="es/guia.html">Español</a></nav>
+</header>
+<main>
+  <h1>How to back up self-hosted n8n correctly</h1>
+  <p class="lead">This is for n8n Community Edition on Docker. Reading takes about 10 minutes, and you'll need about 30 to do it the first time. You don't need any tool beyond Docker.</p>
+  <p class="small">Based on the <a href="https://docs.n8n.io/deploy/host-n8n/keep-n8n-running/backup-and-restore">official backup and restore docs</a>, checked 27 Nov 2026. Read every command before running it, and adapt the container and volume names to your setup.</p>
+
+  <h2>1. What a complete backup contains</h2>
+  <table>
+    <thead><tr><th>Piece</th><th>Why it matters</th><th>Where it lives</th></tr></thead>
+    <tbody>
+      <tr><td>Encryption key</td><td>Without it, your saved credentials can't be decrypted, even with a perfect database backup.</td><td>The <code>N8N_ENCRYPTION_KEY</code> env var if you set one. Otherwise n8n generates it on first start and stores it in the <code>config</code> file inside <code>.n8n</code>.</td></tr>
+      <tr><td>Database</td><td>Holds workflows, credentials (encrypted), users, executions, variables and data tables.</td><td>SQLite: <code>database.sqlite</code> inside <code>.n8n</code>. Postgres: your Postgres server.</td></tr>
+      <tr><td><code>.n8n</code> folder</td><td>Key, settings, and binary data if you use filesystem mode.</td><td>In Docker, usually a volume mounted at <code>/home/node/.n8n</code>.</td></tr>
+      <tr><td>Custom nodes</td><td>Workflows that use them break without them.</td><td><code>.n8n/nodes</code> or the <code>N8N_CUSTOM_EXTENSIONS</code> path.</td></tr>
+      <tr><td>Deployment config</td><td>Image version, env vars, volumes.</td><td>Your <code>docker-compose.yml</code> and <code>.env</code>.</td></tr>
+    </tbody>
+  </table>
+  <p><strong>The common mistake:</strong> relying only on <code>n8n export:workflow</code>. The official docs say the CLI export doesn't include users, execution history, variables or instance settings, and the encryption key is one of those instance settings.</p>
+
+  <h2>2. Find out what you have</h2>
+<pre><code># Which volume holds .n8n? (replace "n8n" with your container name)
+docker inspect n8n --format '{{range .Mounts}}{{.Name}} -> {{.Destination}}{{"\n"}}{{end}}'
+
+# SQLite or Postgres? Empty output means SQLite.
+docker exec n8n printenv DB_TYPE
+
+# Which exact version are you on? You'll need it to restore.
+docker exec n8n n8n --version</code></pre>
+  <p class="small">Compose often prefixes volume names with the project name, for example <code>myproject_n8n_data</code>. Use the name the first command prints.</p>
+
+  <h2>3. Back up</h2>
+  <h3>If you use SQLite</h3>
+  <p>Stop n8n first. Copying a live SQLite file can give you a corrupt copy.</p>
+<pre><code>mkdir -p backups
+docker compose stop n8n
+docker run --rm -v n8n_data:/data -v "$PWD/backups":/backup alpine \
+  tar czf /backup/n8n_data-$(date +%F).tar.gz -C /data .
+docker compose start n8n</code></pre>
+  <p>That archive has the database, the key file, settings and binary data.</p>
+
+  <h3>If you use Postgres</h3>
+  <p>Dump the database, then also archive the <code>.n8n</code> volume, because it still holds the key file and binary data.</p>
+<pre><code>mkdir -p backups
+# replace "postgres", "n8n" (user) and "n8n" (database) with your values
+docker compose exec -T postgres pg_dump -U n8n -d n8n -Fc &gt; backups/n8n-$(date +%F).dump
+docker run --rm -v n8n_data:/data -v "$PWD/backups":/backup alpine \
+  tar czf /backup/n8n_data-$(date +%F).tar.gz -C /data .</code></pre>
+
+  <h3>Optional: readable exports</h3>
+  <p>These don't replace the backup above. They give you per-workflow JSON you can diff or commit to Git. Keep workflows and credentials in <em>separate</em> folders, because importing from a mixed folder is a known source of errors.</p>
+<pre><code>docker compose exec -u node n8n n8n export:workflow --backup --output=/home/node/.n8n/backups/workflows/
+docker compose exec -u node n8n n8n export:credentials --backup --output=/home/node/.n8n/backups/credentials/</code></pre>
+  <p class="small">Exported credentials stay encrypted with your key. Avoid <code>--decrypted</code> unless you really need it, because it writes your secrets in plain text.</p>
+
+  <h3>Then</h3>
+  <ul>
+    <li>Copy the backup off the server. A backup on the same disk dies with the disk.</li>
+    <li>The archive contains your key, so encrypt it before it leaves the server. One way is <code>gpg -c --cipher-algo AES256 file.tar.gz</code>.</li>
+    <li>Also keep the encryption key itself in your password manager.</li>
+    <li>Write down the n8n version next to each backup.</li>
+  </ul>
+
+  <h2>4. Prove it works: a restore test</h2>
+  <p>This restores your SQLite backup into a throwaway copy on port 5679. Your real instance is untouched.</p>
+<pre><code>docker volume create n8n_restore_test
+docker run --rm -v n8n_restore_test:/data -v "$PWD/backups":/backup alpine \
+  tar xzf /backup/n8n_data-YYYY-MM-DD.tar.gz -C /data</code></pre>
+  <p><strong>Before starting the copy, unpublish its workflows.</strong> Otherwise its schedules and triggers will run twice: once in production and once in the test.</p>
+<pre><code># n8n 2.x
+docker run --rm -v n8n_restore_test:/home/node/.n8n docker.n8n.io/n8nio/n8n:YOUR_VERSION \
+  n8n unpublish:workflow --all
+
+# n8n 1.x
+docker run --rm -v n8n_restore_test:/home/node/.n8n docker.n8n.io/n8nio/n8n:YOUR_VERSION \
+  n8n update:workflow --all --active=false</code></pre>
+  <p class="small">See the <a href="https://docs.n8n.io/hosting/cli-commands/">CLI commands docs</a>: <code>update:workflow</code> is deprecated from 2.0.</p>
+  <p>Then start it with the <strong>same version</strong> you backed up. If you set <code>N8N_ENCRYPTION_KEY</code> in production, pass the same value with <code>--env-file</code>.</p>
+<pre><code>docker run --rm -it -p 5679:5678 -v n8n_restore_test:/home/node/.n8n docker.n8n.io/n8nio/n8n:YOUR_VERSION</code></pre>
+  <p>Open <code>http://localhost:5679</code> and check three things:</p>
+  <ol>
+    <li>You can log in.</li>
+    <li>Your workflows are there.</li>
+    <li>You can open a credential without a decryption error.</li>
+  </ol>
+  <p>If the third check fails, your backup is missing the right key. Better to find out now than during an outage.</p>
+<pre><code>docker volume rm n8n_restore_test   # clean up afterwards</code></pre>
+  <p class="small">For Postgres the idea is the same: restore the dump into a throwaway Postgres container with <code>pg_restore</code>, and point a test n8n at it with the restored volume.</p>
+
+  <h2>5. Before any upgrade, especially 1.x → 2.x</h2>
+  <ol>
+    <li>Take a backup and run the restore test above.</li>
+    <li>Pin the image version in compose (for example <code>n8nio/n8n:1.123.5</code>), not <code>latest</code>, so upgrades only happen when you choose.</li>
+    <li>Read the official release notes for the version you're moving to.</li>
+    <li>Upgrade. If it goes wrong, restore into the <em>old</em> version. Database migrations run forward, so an old backup belongs on the old version.</li>
+  </ol>
+
+  <div class="box">
+    <p style="margin-top:0">This takes a while by hand and is easy to skip. I'm building a small kit that does all of it, restore test included, with one command.</p>
+    <p style="margin-bottom:0"><a href="./#waitlist">Join the waitlist →</a></p>
+  </div>
+</main>
+<footer>
+  An independent project by semilla. Not affiliated with or endorsed by n8n GmbH. · <a href="privacy.html">Privacy</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cómo hacer bien el backup de n8n autoalojado (y demostrar que funciona)</title>
+<meta name="description" content="Guía corta y práctica para una copia completa de n8n: base de datos, clave de cifrado, volumen y prueba de restauración, para instalaciones Docker de n8n Community Edition.">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" hreflang="en" href="../guide.html">
+</head>
+<body>
+<header>
+  <a class="brand" href="./">semilla</a>
+  <nav><a href="./">El kit</a> · <a href="../guide.html">English</a></nav>
+</header>
+<main>
+  <h1>Cómo hacer bien el backup de n8n autoalojado</h1>
+  <p class="lead">Para n8n Community Edition en Docker. Leerla lleva unos 10 minutos y hacerlo la primera vez, unos 30. No necesitas ninguna herramienta aparte de Docker.</p>
+  <p class="small">Basada en la <a href="https://docs.n8n.io/deploy/host-n8n/keep-n8n-running/backup-and-restore">documentación oficial de backup y restauración</a>, consultada el 27 nov 2026. Lee cada comando antes de ejecutarlo y adapta los nombres de contenedor y volumen a tu instalación.</p>
+
+  <h2>1. Qué contiene una copia completa</h2>
+  <table>
+    <thead><tr><th>Pieza</th><th>Por qué importa</th><th>Dónde está</th></tr></thead>
+    <tbody>
+      <tr><td>Clave de cifrado</td><td>Sin ella, tus credenciales guardadas no se pueden descifrar, aunque la copia de la base de datos sea perfecta.</td><td>En la variable <code>N8N_ENCRYPTION_KEY</code> si la definiste. Si no, n8n la genera al primer arranque y la guarda en el archivo <code>config</code> dentro de <code>.n8n</code>.</td></tr>
+      <tr><td>Base de datos</td><td>Contiene workflows, credenciales (cifradas), usuarios, ejecuciones, variables y data tables.</td><td>SQLite: <code>database.sqlite</code> dentro de <code>.n8n</code>. Postgres: tu servidor Postgres.</td></tr>
+      <tr><td>Carpeta <code>.n8n</code></td><td>Clave, ajustes y datos binarios si usas el modo de sistema de archivos.</td><td>En Docker suele ser un volumen montado en <code>/home/node/.n8n</code>.</td></tr>
+      <tr><td>Nodos personalizados</td><td>Sin ellos, los workflows que los usan se rompen.</td><td><code>.n8n/nodes</code> o la ruta de <code>N8N_CUSTOM_EXTENSIONS</code>.</td></tr>
+      <tr><td>Configuración del despliegue</td><td>Versión de la imagen, variables de entorno, volúmenes.</td><td>Tu <code>docker-compose.yml</code> y tu <code>.env</code>.</td></tr>
+    </tbody>
+  </table>
+  <p><strong>El error típico:</strong> fiarlo todo a <code>n8n export:workflow</code>. La documentación oficial dice que exportar por CLI no incluye usuarios, historial de ejecuciones, variables ni ajustes de la instancia, y la clave de cifrado es uno de esos ajustes.</p>
+
+  <h2>2. Averigua qué tienes</h2>
+<pre><code># ¿Qué volumen contiene .n8n? (cambia "n8n" por el nombre de tu contenedor)
+docker inspect n8n --format '{{range .Mounts}}{{.Name}} -> {{.Destination}}{{"\n"}}{{end}}'
+
+# ¿SQLite o Postgres? Si no sale nada, es SQLite.
+docker exec n8n printenv DB_TYPE
+
+# ¿Qué versión exacta usas? La necesitarás para restaurar.
+docker exec n8n n8n --version</code></pre>
+  <p class="small">Compose suele poner el nombre del proyecto delante del volumen, por ejemplo <code>miproyecto_n8n_data</code>. Usa el nombre que te devuelva el primer comando.</p>
+
+  <h2>3. Haz la copia</h2>
+  <h3>Si usas SQLite</h3>
+  <p>Para n8n antes de copiar. Copiar un archivo SQLite en uso puede dejarte una copia corrupta.</p>
+<pre><code>mkdir -p backups
+docker compose stop n8n
+docker run --rm -v n8n_data:/data -v "$PWD/backups":/backup alpine \
+  tar czf /backup/n8n_data-$(date +%F).tar.gz -C /data .
+docker compose start n8n</code></pre>
+  <p>Ese archivo incluye la base de datos, el archivo de la clave, los ajustes y los datos binarios.</p>
+
+  <h3>Si usas Postgres</h3>
+  <p>Vuelca la base de datos y archiva también el volumen <code>.n8n</code>, porque sigue guardando el archivo de la clave y los datos binarios.</p>
+<pre><code>mkdir -p backups
+# cambia "postgres", "n8n" (usuario) y "n8n" (base de datos) por los tuyos
+docker compose exec -T postgres pg_dump -U n8n -d n8n -Fc &gt; backups/n8n-$(date +%F).dump
+docker run --rm -v n8n_data:/data -v "$PWD/backups":/backup alpine \
+  tar czf /backup/n8n_data-$(date +%F).tar.gz -C /data .</code></pre>
+
+  <h3>Opcional: exportaciones legibles</h3>
+  <p>No sustituyen a la copia anterior. Te dan un JSON por workflow que puedes comparar o subir a Git. Guarda workflows y credenciales en carpetas <em>separadas</em>, porque importar desde una carpeta mezclada es una fuente conocida de errores.</p>
+<pre><code>docker compose exec -u node n8n n8n export:workflow --backup --output=/home/node/.n8n/backups/workflows/
+docker compose exec -u node n8n n8n export:credentials --backup --output=/home/node/.n8n/backups/credentials/</code></pre>
+  <p class="small">Las credenciales exportadas siguen cifradas con tu clave. Evita <code>--decrypted</code> salvo que de verdad lo necesites, porque escribe tus secretos en texto plano.</p>
+
+  <h3>Después</h3>
+  <ul>
+    <li>Saca la copia del servidor. Una copia en el mismo disco muere con el disco.</li>
+    <li>El archivo contiene tu clave, así que cífralo antes de que salga del servidor. Una forma es <code>gpg -c --cipher-algo AES256 archivo.tar.gz</code>.</li>
+    <li>Guarda además la clave de cifrado en tu gestor de contraseñas.</li>
+    <li>Apunta la versión de n8n junto a cada copia.</li>
+  </ul>
+
+  <h2>4. Demuestra que funciona: prueba de restauración</h2>
+  <p>Esto restaura tu copia de SQLite en una instancia desechable en el puerto 5679. Tu instancia real no se toca.</p>
+<pre><code>docker volume create n8n_restore_test
+docker run --rm -v n8n_restore_test:/data -v "$PWD/backups":/backup alpine \
+  tar xzf /backup/n8n_data-AAAA-MM-DD.tar.gz -C /data</code></pre>
+  <p><strong>Antes de arrancar la copia, despublica sus workflows.</strong> Si no, sus programaciones y triggers se ejecutarán dos veces: una en producción y otra en la prueba.</p>
+<pre><code># n8n 2.x
+docker run --rm -v n8n_restore_test:/home/node/.n8n docker.n8n.io/n8nio/n8n:TU_VERSION \
+  n8n unpublish:workflow --all
+
+# n8n 1.x
+docker run --rm -v n8n_restore_test:/home/node/.n8n docker.n8n.io/n8nio/n8n:TU_VERSION \
+  n8n update:workflow --all --active=false</code></pre>
+  <p class="small">Consulta la <a href="https://docs.n8n.io/hosting/cli-commands/">documentación de comandos CLI</a>: <code>update:workflow</code> está obsoleto desde la 2.0.</p>
+  <p>Arráncala con la <strong>misma versión</strong> de la que hiciste la copia. Si en producción definiste <code>N8N_ENCRYPTION_KEY</code>, pásale el mismo valor con <code>--env-file</code>.</p>
+<pre><code>docker run --rm -it -p 5679:5678 -v n8n_restore_test:/home/node/.n8n docker.n8n.io/n8nio/n8n:TU_VERSION</code></pre>
+  <p>Abre <code>http://localhost:5679</code> y comprueba tres cosas:</p>
+  <ol>
+    <li>Puedes iniciar sesión.</li>
+    <li>Tus workflows están.</li>
+    <li>Puedes abrir una credencial sin error de descifrado.</li>
+  </ol>
+  <p>Si falla la tercera, a tu copia le falta la clave correcta. Mejor descubrirlo ahora que durante una caída.</p>
+<pre><code>docker volume rm n8n_restore_test   # limpieza al terminar</code></pre>
+  <p class="small">Con Postgres la idea es la misma: restaura el volcado en un contenedor Postgres desechable con <code>pg_restore</code> y conecta a él un n8n de prueba con el volumen restaurado.</p>
+
+  <h2>5. Antes de cualquier actualización, sobre todo de 1.x a 2.x</h2>
+  <ol>
+    <li>Haz una copia y la prueba de restauración de arriba.</li>
+    <li>Fija la versión de la imagen en compose (por ejemplo <code>n8nio/n8n:1.123.5</code>), no <code>latest</code>, para que las actualizaciones solo ocurran cuando tú decidas.</li>
+    <li>Lee las notas de versión oficiales de la versión a la que vas.</li>
+    <li>Actualiza. Si sale mal, restaura en la versión <em>antigua</em>. Las migraciones de la base de datos solo van hacia delante, así que una copia antigua va en la versión antigua.</li>
+  </ol>
+
+  <div class="box">
+    <p style="margin-top:0">Hacer todo esto a mano lleva tiempo y es fácil saltárselo. Estoy construyendo un kit pequeño que lo hace todo con un comando, prueba de restauración incluida.</p>
+    <p style="margin-bottom:0"><a href="./#lista">Apúntate a la lista de espera →</a></p>
+  </div>
+</main>
+<footer>
+  Proyecto independiente de semilla. Sin relación con n8n GmbH ni respaldado por ella. · <a href="privacidad.html">Privacidad</a>
+</footer>
+</body>
+</html>

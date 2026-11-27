@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backup, restore and Git history for self-hosted n8n Community Edition</title>
+<meta name="description" content="A planned kit for self-hosted n8n Community Edition: full backups including the database and encryption key, workflows in Git, and a restore drill that proves the backup works.">
+<link rel="stylesheet" href="style.css">
+<link rel="alternate" hreflang="es" href="es/">
+</head>
+<body>
+<header>
+  <a class="brand" href="./">semilla</a>
+  <nav><a href="guide.html">Free guide</a> · <a href="es/">Español</a></nav>
+</header>
+<main>
+  <p><span class="status">In development · not for sale yet</span></p>
+  <h1>Your n8n backup is only real once you've restored it.</h1>
+  <p class="lead">A small kit for self-hosted n8n Community Edition: one command for a complete backup, your workflows in Git, and a restore drill that proves the backup actually works, on the install you already have.</p>
+
+  <h2>The problem</h2>
+  <ul>
+    <li><strong>The CLI export isn't a full backup.</strong> n8n's own docs say it doesn't include users, execution history, variables or instance settings, and that includes the encryption key. Without that key, your credentials can't be decrypted.</li>
+    <li><strong>Upgrades are where people lose data.</strong> The community forum has threads from people who updated to 2.x and found no workflows, no credentials and no data tables, and from people whose 1.x data wouldn't import into 2.x.</li>
+    <li><strong>Community Edition has no Git version control.</strong> You get 24 hours of workflow history. Official Git version control starts on the Business plan, at €667/month billed annually.</li>
+  </ul>
+  <p class="small">Sources: <a href="https://docs.n8n.io/deploy/host-n8n/keep-n8n-running/backup-and-restore">n8n docs: backup and restore</a>, <a href="https://docs.n8n.io/hosting/community-edition-features/">Community Edition features</a>, <a href="https://docs.n8n.io/workflows/history/">workflow history</a>, <a href="https://n8n.io/pricing/">n8n pricing</a>, forum threads <a href="https://community.n8n.io/t/i-lost-all-my-workflows-while-updating-n8n-to-latest-version-help/247923">1</a>, <a href="https://community.n8n.io/t/unable-to-import-version-1-x-data-via-entities-after-upgrading-n8n-to-2-x/257358">2</a>, <a href="https://community.n8n.io/t/workflows-creds-and-executions-disappeared/240275">3</a>. Checked 27 Nov 2026.</p>
+
+  <h2>What I'm building</h2>
+  <ol>
+    <li><strong>Complete backup on your existing Docker install.</strong> SQLite or Postgres, with no stack change. It saves the database (a consistent copy, not a live file copy), the encryption key, the <code>.n8n</code> volume, custom nodes and your compose/env files, as an optionally encrypted archive.</li>
+    <li><strong>Workflows in Git.</strong> One readable file per workflow, committed on a schedule, so you get history and diffs without the Business plan.</li>
+    <li><strong>Restore drill.</strong> It restores the backup into a throwaway container on another port, then checks that n8n starts, the workflows load and the credentials decrypt. You get a clear pass or fail.</li>
+    <li><strong>Server move and 1.x → 2.x runbook.</strong> Back up, restore on the same version, upgrade, verify. Written down step by step and tested.</li>
+  </ol>
+  <p>Plain shell scripts plus Docker. It runs on your server, needs no account or SaaS, and sends nothing anywhere.</p>
+
+  <h2>What free tools already do (honestly)</h2>
+  <p>Good free tools exist, and one of them might be enough for you. Here is how they compare, based on each project's README as of 27 Nov 2026. Corrections welcome.</p>
+  <table>
+    <thead><tr><th></th><th>Works on your existing install</th><th>Database + encryption key</th><th>Workflows in Git</th><th>Restore drill</th><th>1.x → 2.x runbook</th></tr></thead>
+    <tbody>
+      <tr><td>Official CLI export</td><td class="y">yes</td><td class="n">no</td><td class="n">no</td><td class="n">no</td><td class="n">no</td></tr>
+      <tr><td><a href="https://github.com/Automations-Project/n8n-data-manager">n8n-data-manager</a></td><td class="y">yes</td><td class="n">no DB dump</td><td class="y">yes</td><td class="n">no</td><td class="n">no</td></tr>
+      <tr><td><a href="https://github.com/thenguyenvn90/n8n-toolkit">n8n-toolkit</a></td><td class="n">installs its own stack</td><td class="y">yes</td><td class="n">no</td><td class="n">checksum only</td><td class="n">notes only</td></tr>
+      <tr><td><a href="https://github.com/Hatemshalaby15071979/n8n-production-starter">n8n-production-starter</a></td><td class="n">own stack, Postgres only</td><td class="y">yes (key opt-in)</td><td class="n">no</td><td class="y">yes, in CI</td><td class="n">no</td></tr>
+      <tr><td><a href="https://github.com/achahid19/flowsave">flowsave</a></td><td class="y">yes</td><td class="n">no DB dump</td><td class="y">yes</td><td class="n">no</td><td class="n">server moves only</td></tr>
+      <tr><td><strong>This kit (planned)</strong></td><td class="y">yes</td><td class="y">yes</td><td class="y">yes</td><td class="y">yes, on your server</td><td class="y">yes</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box" id="waitlist">
+    <h2 style="margin-top:0">Join the waitlist</h2>
+    <p>I'll email you when it's ready, with the price. No other emails.</p>
+    <p class="small">Would you pay for this, or is something missing? Reply to the confirmation email. It genuinely decides whether this gets built.</p>
+    <!-- BUTTONDOWN: replace BUTTONDOWN_USERNAME and remove "disabled" once the account exists -->
+    <form action="https://buttondown.com/api/emails/embed-subscribe/BUTTONDOWN_USERNAME" method="post" target="_blank">
+      <label for="email" class="small" style="width:100%">Email</label>
+      <input type="email" name="email" id="email" required autocomplete="email" placeholder="you@example.com">
+      <input type="hidden" name="tag" value="n8n-kit-en">
+      <button type="submit" disabled>Join the waitlist</button>
+    </form>
+    <p class="small">The waitlist opens in a few days. Your email is used only for this kit. You can unsubscribe in one click. See the <a href="privacy.html">privacy notice</a>.</p>
+  </div>
+
+  <p>In the meantime, here's a <a href="guide.html">free guide to backing up n8n correctly</a> that works without the kit.</p>
+</main>
+<footer>
+  An independent project by semilla. Not affiliated with or endorsed by n8n GmbH; "n8n" is used only to describe compatibility. · <a href="privacy.html">Privacy</a>
+</footer>
+</body>
+</html>

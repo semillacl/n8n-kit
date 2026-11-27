@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backup, restauración e historial en Git para n8n Community Edition autoalojado</title>
+<meta name="description" content="Un kit en desarrollo para n8n Community Edition autoalojado: copias completas con base de datos y clave de cifrado, workflows en Git y un simulacro de restauración que demuestra que la copia funciona.">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" hreflang="en" href="../">
+</head>
+<body>
+<header>
+  <a class="brand" href="./">semilla</a>
+  <nav><a href="guia.html">Guía gratis</a> · <a href="../">English</a></nav>
+</header>
+<main>
+  <p><span class="status">En desarrollo · todavía no está a la venta</span></p>
+  <h1>Tu copia de n8n solo es real cuando la has restaurado.</h1>
+  <p class="lead">Un kit pequeño para n8n Community Edition autoalojado: un comando para una copia completa, tus workflows en Git y un simulacro de restauración que demuestra que la copia funciona, sobre la instalación que ya tienes.</p>
+
+  <h2>El problema</h2>
+  <ul>
+    <li><strong>Exportar por CLI no es una copia completa.</strong> La propia documentación de n8n dice que no incluye usuarios, historial de ejecuciones, variables ni ajustes de la instancia, y la clave de cifrado es uno de esos ajustes. Sin esa clave, tus credenciales no se pueden descifrar.</li>
+    <li><strong>Las actualizaciones son donde se pierden datos.</strong> En el foro hay hilos de gente que actualizó a 2.x y se encontró sin workflows, sin credenciales y sin data tables, y de gente que no pudo importar sus datos de 1.x en 2.x.</li>
+    <li><strong>Community Edition no tiene control de versiones con Git.</strong> Tienes 24 horas de historial de workflows. El control de versiones con Git oficial empieza en el plan Business, a 667 €/mes con pago anual.</li>
+  </ul>
+  <p class="small">Fuentes: <a href="https://docs.n8n.io/deploy/host-n8n/keep-n8n-running/backup-and-restore">documentación de n8n sobre backup</a>, <a href="https://docs.n8n.io/hosting/community-edition-features/">funciones de Community Edition</a>, <a href="https://docs.n8n.io/workflows/history/">historial de workflows</a>, <a href="https://n8n.io/pricing/">precios de n8n</a>, hilos del foro <a href="https://community.n8n.io/t/i-lost-all-my-workflows-while-updating-n8n-to-latest-version-help/247923">1</a>, <a href="https://community.n8n.io/t/unable-to-import-version-1-x-data-via-entities-after-upgrading-n8n-to-2-x/257358">2</a>, <a href="https://community.n8n.io/t/workflows-creds-and-executions-disappeared/240275">3</a>. Consultado el 27 nov 2026.</p>
+
+  <h2>Qué estoy construyendo</h2>
+  <ol>
+    <li><strong>Copia completa sobre tu instalación Docker actual.</strong> SQLite o Postgres, sin cambiar de stack. Guarda la base de datos (una copia consistente, no del archivo en caliente), la clave de cifrado, el volumen <code>.n8n</code>, los nodos personalizados y tus archivos compose/env, en un archivo que se puede cifrar.</li>
+    <li><strong>Workflows en Git.</strong> Un archivo legible por workflow, con commits programados, para tener historial y diferencias sin el plan Business.</li>
+    <li><strong>Simulacro de restauración.</strong> Restaura la copia en un contenedor desechable en otro puerto y comprueba que n8n arranca, que los workflows cargan y que las credenciales se descifran. El resultado es un sí o un no claro.</li>
+    <li><strong>Guía para cambiar de servidor y pasar de 1.x a 2.x.</strong> Copia, restauración en la misma versión, actualización y verificación. Paso a paso y probada.</li>
+  </ol>
+  <p>Scripts de shell y Docker. Funciona en tu servidor, sin cuentas ni SaaS, y no envía nada a ninguna parte.</p>
+
+  <h2>Lo que ya hacen las herramientas gratuitas (con honestidad)</h2>
+  <p>Hay buenas herramientas gratuitas y puede que alguna te baste. Así se comparan, según el README de cada proyecto a 27 nov 2026. Se aceptan correcciones.</p>
+  <table>
+    <thead><tr><th></th><th>Sobre tu instalación actual</th><th>Base de datos + clave</th><th>Workflows en Git</th><th>Simulacro de restauración</th><th>Guía 1.x → 2.x</th></tr></thead>
+    <tbody>
+      <tr><td>Exportación oficial por CLI</td><td class="y">sí</td><td class="n">no</td><td class="n">no</td><td class="n">no</td><td class="n">no</td></tr>
+      <tr><td><a href="https://github.com/Automations-Project/n8n-data-manager">n8n-data-manager</a></td><td class="y">sí</td><td class="n">sin volcado de BD</td><td class="y">sí</td><td class="n">no</td><td class="n">no</td></tr>
+      <tr><td><a href="https://github.com/thenguyenvn90/n8n-toolkit">n8n-toolkit</a></td><td class="n">instala su propio stack</td><td class="y">sí</td><td class="n">no</td><td class="n">solo checksum</td><td class="n">solo notas</td></tr>
+      <tr><td><a href="https://github.com/Hatemshalaby15071979/n8n-production-starter">n8n-production-starter</a></td><td class="n">stack propio, solo Postgres</td><td class="y">sí (clave opcional)</td><td class="n">no</td><td class="y">sí, en CI</td><td class="n">no</td></tr>
+      <tr><td><a href="https://github.com/achahid19/flowsave">flowsave</a></td><td class="y">sí</td><td class="n">sin volcado de BD</td><td class="y">sí</td><td class="n">no</td><td class="n">solo cambio de servidor</td></tr>
+      <tr><td><strong>Este kit (previsto)</strong></td><td class="y">sí</td><td class="y">sí</td><td class="y">sí</td><td class="y">sí, en tu servidor</td><td class="y">sí</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box" id="lista">
+    <h2 style="margin-top:0">Apúntate a la lista de espera</h2>
+    <p>Te escribiré cuando esté listo, con el precio. Ningún otro email.</p>
+    <p class="small">¿Pagarías por esto, o le falta algo? Responde al email de confirmación. Es lo que decide si esto se construye.</p>
+    <!-- BUTTONDOWN: sustituir BUTTONDOWN_USERNAME y quitar "disabled" cuando exista la cuenta -->
+    <form action="https://buttondown.com/api/emails/embed-subscribe/BUTTONDOWN_USERNAME" method="post" target="_blank">
+      <label for="email" class="small" style="width:100%">Email</label>
+      <input type="email" name="email" id="email" required autocomplete="email" placeholder="tu@ejemplo.com">
+      <input type="hidden" name="tag" value="n8n-kit-es">
+      <button type="submit" disabled>Apuntarme</button>
+    </form>
+    <p class="small">La lista abre en unos días. Tu email solo se usa para este kit y puedes darte de baja con un clic. Consulta el <a href="privacidad.html">aviso de privacidad</a>.</p>
+  </div>
+
+  <p>Mientras tanto, aquí tienes una <a href="guia.html">guía gratuita para hacer bien el backup de n8n</a> que funciona sin el kit.</p>
+</main>
+<footer>
+  Proyecto independiente de semilla. Sin relación con n8n GmbH ni respaldado por ella; "n8n" se usa solo para indicar compatibilidad. · <a href="privacidad.html">Privacidad</a>
+</footer>
+</body>
+</html>
