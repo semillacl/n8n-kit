@@ -16,7 +16,7 @@
 <main>
   <h1>How to back up self-hosted n8n correctly</h1>
   <p class="lead">This is for n8n Community Edition on Docker. You don't need any tool beyond Docker.</p>
-  <p class="small">Every command here was run in CI against n8n 1.123.22 and 2.49.8, with SQLite and Postgres, on 27 Nov 2026. The tests ran through the n8n CLI and don't cover logging in through the web UI.</p>
+  <p class="small"><em>What was tested:</em> in CI (GitHub Actions; n8n <strong>1.123.22</strong> and <strong>2.49.8</strong>, each with <strong>SQLite</strong> and with <strong>Postgres 16</strong>; one test workflow and one test credential), the commands in sections 2, 3 and 4 were run as written, with these differences: our own container and volume names; <code>-T</code> added to the two optional <code>docker compose exec</code> exports (CI has no terminal); and the restored copy started with <code>-d</code> instead of <code>--rm -it</code>. Not run in CI: setting the key through <code>N8N_ENCRYPTION_KEY</code> / <code>--env-file</code> (the test used the key in the <code>config</code> file), copying the backup off the server, encrypting it, section 5, and logging in through the web UI. Instead of the UI, the test used the n8n CLI to check that the restored copy has the workflow, that it's unpublished and that the credential decrypts, and that the same backup <em>without</em> the <code>config</code> key file can't decrypt it. Tested on 27 Nov 2026.</p>
   <p class="small">Based on the <a href="https://docs.n8n.io/deploy/host-n8n/keep-n8n-running/backup-and-restore">official backup and restore docs</a>, checked 27 Nov 2026. Read every command before running it, and adapt the container and volume names to your setup.</p>
 
   <h2>1. What a complete backup contains</h2>
@@ -24,9 +24,9 @@
     <thead><tr><th>Piece</th><th>Why it matters</th><th>Where it lives</th></tr></thead>
     <tbody>
       <tr><td>Encryption key</td><td>Without it, your saved credentials can't be decrypted, even with a perfect database backup.</td><td>The <code>N8N_ENCRYPTION_KEY</code> env var if you set one. Otherwise n8n generates it on first start and stores it in the <code>config</code> file inside <code>.n8n</code>.</td></tr>
-      <tr><td>Database</td><td>Holds workflows, credentials (encrypted), users, executions, variables and data tables.</td><td>SQLite: <code>database.sqlite</code> inside <code>.n8n</code>. Postgres: your Postgres server.</td></tr>
+      <tr><td>Database</td><td>Holds workflows, credentials (encrypted), users, settings and execution data.</td><td>SQLite: <code>database.sqlite</code> inside <code>.n8n</code>. Postgres: your Postgres server.</td></tr>
       <tr><td><code>.n8n</code> folder</td><td>Key, settings, and binary data if you use filesystem mode.</td><td>In Docker, usually a volume mounted at <code>/home/node/.n8n</code>.</td></tr>
-      <tr><td>Custom nodes</td><td>Workflows that use them break without them.</td><td><code>.n8n/nodes</code> or the <code>N8N_CUSTOM_EXTENSIONS</code> path.</td></tr>
+      <tr><td>Custom nodes</td><td>Workflows that use them break without them.</td><td><code>~/.n8n/nodes</code> for <a href="https://docs.n8n.io/integrations/community-nodes/installation/manual-install/">manual installs</a>, or the <code>N8N_CUSTOM_EXTENSIONS</code> directories.</td></tr>
       <tr><td>Deployment config</td><td>Image version, env vars, volumes.</td><td>Your <code>docker-compose.yml</code> and <code>.env</code>.</td></tr>
     </tbody>
   </table>

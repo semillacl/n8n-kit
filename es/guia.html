@@ -16,7 +16,7 @@
 <main>
   <h1>Cómo hacer bien el backup de n8n autoalojado</h1>
   <p class="lead">Para n8n Community Edition en Docker. No necesitas ninguna herramienta aparte de Docker.</p>
-  <p class="small">Todos los comandos se ejecutaron en CI contra n8n 1.123.22 y 2.49.8, con SQLite y Postgres, el 27 nov 2026. Las pruebas se hicieron por el CLI de n8n y no cubren el inicio de sesión por la interfaz web.</p>
+  <p class="small"><em>Qué se probó:</em> en CI (GitHub Actions; n8n <strong>1.123.22</strong> y <strong>2.49.8</strong>, cada una con <strong>SQLite</strong> y con <strong>Postgres 16</strong>; un workflow y una credencial de prueba) se ejecutaron tal cual los comandos de las secciones 2, 3 y 4, con estas diferencias: nuestros propios nombres de contenedor y volumen; <code>-T</code> añadido a las dos exportaciones opcionales con <code>docker compose exec</code> (en CI no hay terminal); y la copia restaurada se arrancó con <code>-d</code> en vez de <code>--rm -it</code>. No se ejecutó en CI: definir la clave con <code>N8N_ENCRYPTION_KEY</code> / <code>--env-file</code> (el test usó la clave del archivo <code>config</code>), sacar la copia del servidor, cifrarla, la sección 5 ni el inicio de sesión por la interfaz web. En lugar de la interfaz, el test comprobó con el CLI de n8n que la copia restaurada tiene el workflow, que está despublicado y que la credencial se descifra, y que la misma copia <em>sin</em> el archivo <code>config</code> de la clave no puede descifrarla. Probado el 27 nov 2026.</p>
   <p class="small">Basada en la <a href="https://docs.n8n.io/deploy/host-n8n/keep-n8n-running/backup-and-restore">documentación oficial de backup y restauración</a>, consultada el 27 nov 2026. Lee cada comando antes de ejecutarlo y adapta los nombres de contenedor y volumen a tu instalación.</p>
 
   <h2>1. Qué contiene una copia completa</h2>
@@ -24,9 +24,9 @@
     <thead><tr><th>Pieza</th><th>Por qué importa</th><th>Dónde está</th></tr></thead>
     <tbody>
       <tr><td>Clave de cifrado</td><td>Sin ella, tus credenciales guardadas no se pueden descifrar, aunque la copia de la base de datos sea perfecta.</td><td>En la variable <code>N8N_ENCRYPTION_KEY</code> si la definiste. Si no, n8n la genera al primer arranque y la guarda en el archivo <code>config</code> dentro de <code>.n8n</code>.</td></tr>
-      <tr><td>Base de datos</td><td>Contiene workflows, credenciales (cifradas), usuarios, ejecuciones, variables y data tables.</td><td>SQLite: <code>database.sqlite</code> dentro de <code>.n8n</code>. Postgres: tu servidor Postgres.</td></tr>
+      <tr><td>Base de datos</td><td>Contiene workflows, credenciales (cifradas), usuarios, ajustes y datos de ejecución.</td><td>SQLite: <code>database.sqlite</code> dentro de <code>.n8n</code>. Postgres: tu servidor Postgres.</td></tr>
       <tr><td>Carpeta <code>.n8n</code></td><td>Clave, ajustes y datos binarios si usas el modo de sistema de archivos.</td><td>En Docker suele ser un volumen montado en <code>/home/node/.n8n</code>.</td></tr>
-      <tr><td>Nodos personalizados</td><td>Sin ellos, los workflows que los usan se rompen.</td><td><code>.n8n/nodes</code> o la ruta de <code>N8N_CUSTOM_EXTENSIONS</code>.</td></tr>
+      <tr><td>Nodos personalizados</td><td>Sin ellos, los workflows que los usan se rompen.</td><td><code>~/.n8n/nodes</code> en las <a href="https://docs.n8n.io/integrations/community-nodes/installation/manual-install/">instalaciones manuales</a>, o los directorios de <code>N8N_CUSTOM_EXTENSIONS</code>.</td></tr>
       <tr><td>Configuración del despliegue</td><td>Versión de la imagen, variables de entorno, volúmenes.</td><td>Tu <code>docker-compose.yml</code> y tu <code>.env</code>.</td></tr>
     </tbody>
   </table>
