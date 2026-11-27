@@ -116,7 +116,7 @@ docker exec -i pg_restore_test pg_restore -U n8n -d n8n --no-owner &lt; backups/
     <li>Haz una copia y la prueba de restauración de arriba.</li>
     <li>Fija la versión de la imagen en compose (por ejemplo <code>n8nio/n8n:1.123.5</code>), no <code>latest</code>, para que las actualizaciones solo ocurran cuando tú decidas.</li>
     <li>Lee las notas de versión oficiales de la versión a la que vas.</li>
-    <li>Actualiza. Si sale mal, restaura en la versión <em>antigua</em>. Las migraciones de la base de datos solo van hacia delante, así que una copia antigua va en la versión antigua.</li>
+    <li>Actualiza. Si sale mal, restaura la copia en <em>la misma versión antigua</em> que la hizo, no en la nueva.</li>
   </ol>
 
   <div class="box">

@@ -116,7 +116,7 @@ docker exec -i pg_restore_test pg_restore -U n8n -d n8n --no-owner &lt; backups/
     <li>Take a backup and run the restore test above.</li>
     <li>Pin the image version in compose (for example <code>n8nio/n8n:1.123.5</code>), not <code>latest</code>, so upgrades only happen when you choose.</li>
     <li>Read the official release notes for the version you're moving to.</li>
-    <li>Upgrade. If it goes wrong, restore into the <em>old</em> version. Database migrations run forward, so an old backup belongs on the old version.</li>
+    <li>Upgrade. If it goes wrong, restore the backup into the <em>same old version</em> that made it, not into the new one.</li>
   </ol>
 
   <div class="box">
