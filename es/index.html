@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Backup, restauración e historial en Git para n8n Community Edition autoalojado</title>
-<meta name="description" content="Un kit previsto para n8n Community Edition autoalojado: copias completas con base de datos y clave de cifrado, workflows en Git y un simulacro de restauración que demuestra que la copia funciona.">
+<meta name="description" content="Proyecto en pausa: se planeó un kit para n8n Community Edition autoalojado, pero no se va a lanzar. La guía gratuita de backup sigue disponible.">
 <link rel="stylesheet" href="../style.css">
 <link rel="alternate" hreflang="en" href="../">
 </head>
@@ -14,9 +14,12 @@
   <nav><a href="guia.html">Guía gratis</a> · <a href="../">English</a></nav>
 </header>
 <main>
-  <p><span class="status">Previsto · todavía no existe</span></p>
+  <p><span class="status">En pausa · el kit no se va a lanzar</span></p>
+  <div class="box" id="pausa">
+    <p style="margin:0"><strong>Este proyecto está en pausa (28 nov 2026).</strong> El kit que se describe abajo no se llegó a construir y no se va a lanzar ni vender. La lista de espera está cerrada y no se recogen emails nuevos. La <a href="guia.html">guía gratuita de backup</a> sigue publicada tal cual.</p>
+  </div>
   <h1>Tu copia de n8n solo es real cuando la has restaurado.</h1>
-  <p class="lead">Un kit pequeño para n8n Community Edition autoalojado: un comando para una copia completa, tus workflows en Git y un simulacro de restauración que demuestra que la copia funciona, sobre la instalación que ya tienes.</p>
+  <p class="lead">Esta página describía un kit pequeño para n8n Community Edition autoalojado (copia completa, workflows en Git y simulacro de restauración). Se mantiene solo como referencia.</p>
 
   <h2>El problema</h2>
   <ul>
@@ -26,14 +29,14 @@
   </ul>
   <p class="small">Fuentes: <a href="https://docs.n8n.io/deploy/host-n8n/keep-n8n-running/backup-and-restore">documentación de n8n sobre backup</a>, <a href="https://docs.n8n.io/hosting/community-edition-features/">funciones de Community Edition</a>, <a href="https://docs.n8n.io/workflows/history/">historial de workflows</a>, <a href="https://n8n.io/pricing/">precios de n8n</a>, hilos del foro <a href="https://community.n8n.io/t/i-lost-all-my-workflows-while-updating-n8n-to-latest-version-help/247923">1</a>, <a href="https://community.n8n.io/t/unable-to-import-version-1-x-data-via-entities-after-upgrading-n8n-to-2-x/257358">2</a>, <a href="https://community.n8n.io/t/workflows-creds-and-executions-disappeared/240275">3</a>. Consultado el 27 nov 2026.</p>
 
-  <h2>Qué haría el kit</h2>
+  <h2>Qué iba a hacer el kit (no se lanzó)</h2>
   <ol>
     <li><strong>Copia completa sobre tu instalación Docker actual.</strong> SQLite o Postgres, sin cambiar de stack. Guardaría la base de datos (una copia consistente, no del archivo en caliente), la clave de cifrado, el volumen <code>.n8n</code>, los nodos personalizados y tus archivos compose/env, en un archivo que se puede cifrar.</li>
     <li><strong>Workflows en Git.</strong> Un archivo legible por workflow, con commits programados, para tener historial y diferencias sin el plan Business.</li>
     <li><strong>Simulacro de restauración.</strong> Restauraría la copia en un contenedor desechable en otro puerto y comprobaría que n8n arranca, que los workflows cargan y que las credenciales se descifran. El resultado sería un sí o un no claro.</li>
     <li><strong>Guía para cambiar de servidor y para actualizaciones grandes (por ejemplo, de 1.x a 2.x).</strong> Copia, restauración en la misma versión, actualización y verificación, paso a paso y probada antes de publicarla.</li>
   </ol>
-  <p>Previsto como scripts de shell y Docker: funcionaría en tu servidor, sin cuentas ni SaaS, y no enviaría nada a ninguna parte. Que se construya depende de la lista de espera.</p>
+  <p>Estaba previsto como scripts de shell y Docker. No se va a construir.</p>
 
   <h2>Alternativas gratuitas y lo que hace bien cada una</h2>
   <p>Ya existen buenas herramientas gratuitas y puede que alguna sea todo lo que necesitas. Esta tabla solo recoge lo que dice o no menciona la documentación de cada proyecto. Comprobado el 27 nov 2026 (versiones y fechas de GitHub). Si algo está mal o desactualizado, dímelo y lo corrijo.</p>
@@ -50,22 +53,14 @@
     </tbody>
   </table>
   </div>
-  <p>Si alguno de estos te funciona, quédate con él. El kit intentaría cubrir un caso concreto: una copia completa sobre la instalación que ya tienes (SQLite o Postgres), workflows en Git y un simulacro de restauración en tu propio servidor que comprueba que las credenciales se descifran.</p>
+  <p>Si alguno de estos te funciona, úsalo. El kit no va a salir, así que estas herramientas y la guía gratuita son las opciones.</p>
 
   <div class="box" id="lista">
-    <h2 style="margin-top:0">Apúntate a la lista de espera</h2>
-    <p>Te escribiré cuando esté listo, con el precio. Ningún otro email.</p>
-    <p class="small">¿Pagarías por esto, o le falta algo? Responde al email de confirmación. Es lo que decide si esto se construye.</p>
-    <form action="https://buttondown.com/api/emails/embed-subscribe/semilla" method="post" target="_blank">
-      <label for="email" class="small" style="width:100%">Email</label>
-      <input type="email" name="email" id="email" required autocomplete="email" placeholder="tu@ejemplo.com">
-      <input type="hidden" name="tag" value="n8n-kit-es">
-      <button type="submit">Apuntarme</button>
-    </form>
-    <p class="small">Tu email solo se usa para este kit y puedes darte de baja con un clic. Consulta el <a href="privacidad.html">aviso de privacidad</a>.</p>
+    <h2 style="margin-top:0">Lista de espera cerrada</h2>
+    <p style="margin-bottom:0">El proyecto está en pausa y el kit no se va a lanzar, así que se ha quitado el formulario. Dudas: <a href="mailto:semillatools@protonmail.com">semillatools@protonmail.com</a>. Consulta el <a href="privacidad.html">aviso de privacidad</a>.</p>
   </div>
 
-  <p>Mientras tanto, aquí tienes una <a href="guia.html">guía gratuita para hacer bien el backup de n8n</a> que funciona sin el kit.</p>
+  <p>La <a href="guia.html">guía gratuita para hacer bien el backup de n8n</a> sigue disponible.</p>
 </main>
 <footer>
   Proyecto independiente de semilla. Sin relación con n8n GmbH ni respaldado por ella; "n8n" se usa solo para indicar compatibilidad. · <a href="privacidad.html">Privacidad</a>

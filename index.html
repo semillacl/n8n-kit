@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Backup, restore and Git history for self-hosted n8n Community Edition</title>
-<meta name="description" content="A planned kit for self-hosted n8n Community Edition: full backups including the database and encryption key, workflows in Git, and a restore drill that proves the backup works.">
+<meta name="description" content="Paused project: a kit for self-hosted n8n Community Edition was planned but will not be launched. The free backup guide is still available.">
 <link rel="stylesheet" href="style.css">
 <link rel="alternate" hreflang="es" href="es/">
 </head>
@@ -14,9 +14,12 @@
   <nav><a href="guide.html">Free guide</a> · <a href="es/">Español</a></nav>
 </header>
 <main>
-  <p><span class="status">Planned · not built yet</span></p>
+  <p><span class="status">Paused · the kit will not be launched</span></p>
+  <div class="box" id="paused">
+    <p style="margin:0"><strong>This project is paused (28 Nov 2026).</strong> The kit described below was never built and is not going to be launched or sold. The waitlist is closed and no new emails are collected. The <a href="guide.html">free backup guide</a> stays online as it is.</p>
+  </div>
   <h1>Your n8n backup is only real once you've restored it.</h1>
-  <p class="lead">A small kit for self-hosted n8n Community Edition: one command for a complete backup, your workflows in Git, and a restore drill that proves the backup actually works, on the install you already have.</p>
+  <p class="lead">This page described a small kit for self-hosted n8n Community Edition (a complete backup, workflows in Git and a restore drill). It is kept only for reference.</p>
 
   <h2>The problem</h2>
   <ul>
@@ -26,14 +29,14 @@
   </ul>
   <p class="small">Sources: <a href="https://docs.n8n.io/deploy/host-n8n/keep-n8n-running/backup-and-restore">n8n docs: backup and restore</a>, <a href="https://docs.n8n.io/hosting/community-edition-features/">Community Edition features</a>, <a href="https://docs.n8n.io/workflows/history/">workflow history</a>, <a href="https://n8n.io/pricing/">n8n pricing</a>, forum threads <a href="https://community.n8n.io/t/i-lost-all-my-workflows-while-updating-n8n-to-latest-version-help/247923">1</a>, <a href="https://community.n8n.io/t/unable-to-import-version-1-x-data-via-entities-after-upgrading-n8n-to-2-x/257358">2</a>, <a href="https://community.n8n.io/t/workflows-creds-and-executions-disappeared/240275">3</a>. Checked 27 Nov 2026.</p>
 
-  <h2>What the kit would do</h2>
+  <h2>What the kit was going to do (not launched)</h2>
   <ol>
     <li><strong>Complete backup on your existing Docker install.</strong> SQLite or Postgres, with no stack change. It would save the database (a consistent copy, not a live file copy), the encryption key, the <code>.n8n</code> volume, custom nodes and your compose/env files, as an optionally encrypted archive.</li>
     <li><strong>Workflows in Git.</strong> One readable file per workflow, committed on a schedule, so you would get history and diffs without the Business plan.</li>
     <li><strong>Restore drill.</strong> It would restore the backup into a throwaway container on another port, then check that n8n starts, the workflows load and the credentials decrypt. You would get a clear pass or fail.</li>
     <li><strong>Runbook for server moves and major upgrades (for example 1.x → 2.x).</strong> Back up, restore on the same version, upgrade, verify, written down step by step and tested before release.</li>
   </ol>
-  <p>Planned as plain shell scripts plus Docker: it would run on your server, need no account or SaaS, and send nothing anywhere. Whether it gets built depends on the waitlist.</p>
+  <p>It was planned as plain shell scripts plus Docker. It will not be built.</p>
 
   <h2>Free alternatives, and what each one is good at</h2>
   <p>Good free tools already exist, and one of them may be all you need. This table only says what each project's own documentation says or doesn't mention. Checked on 27 Nov 2026 (versions and dates from GitHub). If something here is wrong or out of date, tell me and I'll fix it.</p>
@@ -50,22 +53,14 @@
     </tbody>
   </table>
   </div>
-  <p>If one of these works for you, stick with it. The kit would aim at one specific case: a complete backup on the install you already have (SQLite or Postgres), workflows in Git, and a restore drill on your own server that checks your credentials decrypt.</p>
+  <p>If one of these works for you, use it. The kit is not coming, so these tools and the free guide are the options.</p>
 
   <div class="box" id="waitlist">
-    <h2 style="margin-top:0">Join the waitlist</h2>
-    <p>I'll email you when it's ready, with the price. No other emails.</p>
-    <p class="small">Would you pay for this, or is something missing? Reply to the confirmation email. It genuinely decides whether this gets built.</p>
-    <form action="https://buttondown.com/api/emails/embed-subscribe/semilla" method="post" target="_blank">
-      <label for="email" class="small" style="width:100%">Email</label>
-      <input type="email" name="email" id="email" required autocomplete="email" placeholder="you@example.com">
-      <input type="hidden" name="tag" value="n8n-kit-en">
-      <button type="submit">Join the waitlist</button>
-    </form>
-    <p class="small">Your email is used only for this kit. You can unsubscribe in one click. See the <a href="privacy.html">privacy notice</a>.</p>
+    <h2 style="margin-top:0">Waitlist closed</h2>
+    <p style="margin-bottom:0">The project is paused and the kit will not be launched, so the waitlist form has been removed. Questions: <a href="mailto:semillatools@protonmail.com">semillatools@protonmail.com</a>. See the <a href="privacy.html">privacy notice</a>.</p>
   </div>
 
-  <p>In the meantime, here's a <a href="guide.html">free guide to backing up n8n correctly</a> that works without the kit.</p>
+  <p>The <a href="guide.html">free guide to backing up n8n correctly</a> stays available.</p>
 </main>
 <footer>
   An independent project by semilla. Not affiliated with or endorsed by n8n GmbH; "n8n" is used only to describe compatibility. · <a href="privacy.html">Privacy</a>
