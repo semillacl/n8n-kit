@@ -31,7 +31,7 @@
     <li><strong>Copia completa sobre tu instalación Docker actual.</strong> SQLite o Postgres, sin cambiar de stack. Guardaría la base de datos (una copia consistente, no del archivo en caliente), la clave de cifrado, el volumen <code>.n8n</code>, los nodos personalizados y tus archivos compose/env, en un archivo que se puede cifrar.</li>
     <li><strong>Workflows en Git.</strong> Un archivo legible por workflow, con commits programados, para tener historial y diferencias sin el plan Business.</li>
     <li><strong>Simulacro de restauración.</strong> Restauraría la copia en un contenedor desechable en otro puerto y comprobaría que n8n arranca, que los workflows cargan y que las credenciales se descifran. El resultado sería un sí o un no claro.</li>
-    <li><strong>Guía para cambiar de servidor y pasar de 1.x a 2.x.</strong> Copia, restauración en la misma versión, actualización y verificación, paso a paso y probada antes de publicarla.</li>
+    <li><strong>Guía para cambiar de servidor y para actualizaciones grandes (por ejemplo, de 1.x a 2.x).</strong> Copia, restauración en la misma versión, actualización y verificación, paso a paso y probada antes de publicarla.</li>
   </ol>
   <p>Previsto como scripts de shell y Docker: funcionaría en tu servidor, sin cuentas ni SaaS, y no enviaría nada a ninguna parte. Que se construya depende de la lista de espera.</p>
 

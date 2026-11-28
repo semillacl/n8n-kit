@@ -113,7 +113,7 @@ docker exec -i pg_restore_test pg_restore -U n8n -d n8n --no-owner &lt; backups/
 -e DB_POSTGRESDB_USER=n8n -e DB_POSTGRESDB_PASSWORD=restoretest -e DB_POSTGRESDB_DATABASE=n8n</code></pre>
 <pre><code>docker rm -f pg_restore_test &amp;&amp; docker network rm n8n_restore_net   # limpieza al terminar</code></pre>
 
-  <h2>5. Antes de cualquier actualización, sobre todo de 1.x a 2.x</h2>
+  <h2>5. Antes de cualquier actualización, sobre todo las grandes (por ejemplo, de 1.x a 2.x)</h2>
   <ol>
     <li>Haz una copia y la prueba de restauración de arriba.</li>
     <li>Fija la versión de la imagen en compose (por ejemplo <code>n8nio/n8n:1.123.5</code>), no <code>latest</code>, para que las actualizaciones solo ocurran cuando tú decidas.</li>

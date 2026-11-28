@@ -31,7 +31,7 @@
     <li><strong>Complete backup on your existing Docker install.</strong> SQLite or Postgres, with no stack change. It would save the database (a consistent copy, not a live file copy), the encryption key, the <code>.n8n</code> volume, custom nodes and your compose/env files, as an optionally encrypted archive.</li>
     <li><strong>Workflows in Git.</strong> One readable file per workflow, committed on a schedule, so you would get history and diffs without the Business plan.</li>
     <li><strong>Restore drill.</strong> It would restore the backup into a throwaway container on another port, then check that n8n starts, the workflows load and the credentials decrypt. You would get a clear pass or fail.</li>
-    <li><strong>Server move and 1.x → 2.x runbook.</strong> Back up, restore on the same version, upgrade, verify, written down step by step and tested before release.</li>
+    <li><strong>Runbook for server moves and major upgrades (for example 1.x → 2.x).</strong> Back up, restore on the same version, upgrade, verify, written down step by step and tested before release.</li>
   </ol>
   <p>Planned as plain shell scripts plus Docker: it would run on your server, need no account or SaaS, and send nothing anywhere. Whether it gets built depends on the waitlist.</p>
 
